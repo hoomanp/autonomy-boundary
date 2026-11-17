@@ -1,12 +1,12 @@
 # The Autonomy Boundary Framework (ABF)
 
-**Deterministic Ring 0 Policy Enforcement Point (PEP) for Autonomous AI Systems**  
-*The architectural boundary where autonomous runtimes transition from proposing to executing, eliminating compliance drift and unauthorized execution at sub-millisecond latency.*
+**Deterministic Runtime Policy Enforcement Prototype for Autonomous AI Systems**  
+*An architectural reference prototype governing the boundary where autonomous runtimes transition from proposing to executing, enforcing deterministic policy verification at sub-millisecond latency.*
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests: 72 Passing](https://img.shields.io/badge/tests-72%20passing%20(0.11s)-brightgreen.svg)](tests/)
-[![Latency: < 0.85ms](https://img.shields.io/badge/latency-%3C%200.85ms%20(Deterministic)-purple.svg)](#the-mental-model-ring-0-for-autonomous-systems)
+[![Latency: < 0.85ms](https://img.shields.io/badge/latency-%3C%200.85ms%20(Deterministic)-purple.svg)](#the-mental-model-deterministic-policy-enforcement-point)
 [![OWASP ASI: 8/8 Coverage](https://img.shields.io/badge/OWASP%20ASI-8%2F8%20Verified-blue.svg)](evals/owasp_asi_coverage.py)
 [![MCP Compliant](https://img.shields.io/badge/MCP-Standard%20Gateway-orange.svg)](src/abf/mcp.py)
 [![Architecture: v0.4](https://img.shields.io/badge/v0.4-JEPA%20%7C%20Graph%20%7C%20Merkle%20Memory%20%7C%20Ed25519-teal.svg)](#v04-architecture-extensions)
@@ -17,7 +17,7 @@
 
 | Dimension | Architectural Implementation & Strategic Value |
 | :--- | :--- |
-| **Enterprise Architecture** | **Runtime Control Boundary for Autonomous Agentic Systems:** ABF is not a collection of standalone utility scripts or prompt-level wrappers. It is an enterprise-grade runtime policy enforcement boundary that intercepts and governs tool execution, infrastructure mutations, and financial dispatches before actions hit the execution plane. |
+| **Reference Prototype** | **Deterministic Runtime Policy Enforcement Prototype:** ABF is a hands-on architectural reference implementation that intercepts and governs tool execution, infrastructure mutations, and financial dispatches before actions reach the execution plane. |
 | **The Problem** | **Velocity Broken by Retroactive Governance:** Traditional enterprise compliance relies on manual audits, post-incident reviews, and out-of-band configuration scans. In autonomous agent environments that mutate databases, run shell commands, and execute API calls, manual compliance halts deployment velocity, while out-of-band configuration drift leaves production systems exposed to unconstrained blast radius and silent policy violations. |
 | **The Invariant** | **"Approved Must Equal Authorized":** A wrong model completion is an edit; an unauthorized production action is an outage or security incident. ABF enforces deterministic cryptographic binding between architectural intent and production execution: canonical SHA-256 normalization, capability graphs, and Ed25519 signatures mathematically eliminate the gap between what a human or policy approves and what the agent actually executes. If live system dependencies drift prior to dispatch, the authorization grant invalidates fail-closed at runtime. |
 | **Verification Proof** | **72 Invariant Test Suites Passing in 0.11s:** Verified across in-memory state admissibility, cryptographic hash-chained ledgers, and Model Context Protocol (MCP) boundary enforcement. Deterministic policy enforcement executes with zero LLM API round-trips and sub-millisecond average overhead. |
@@ -41,28 +41,28 @@ The **Autonomy Boundary Framework (ABF)** is a deterministic Policy Enforcement 
 
 ---
 
-## The Mental Model: Ring 0 for Autonomous Systems
+## The Mental Model: Deterministic Policy Enforcement Point
 
-* **The Kernel Analogy (Ring 0 vs. Ring 3):**  
-  The generative model operates as untrusted userland (Ring 3). The Autonomy Boundary operates as the kernel (Ring 0). When a process issues a syscall, the kernel does not rely on process self-reporting: it evaluates capability masks, file descriptors, and quotas.
+* **Untrusted Planner vs. Deterministic Enforcement Boundary:**  
+  The generative model operates as an untrusted planner. The Autonomy Boundary operates as the deterministic Policy Enforcement Point (PEP). When an agent proposes a tool invocation, the enforcement point does not rely on model self-reporting: it evaluates capability masks, canonicalized resource paths, and session quotas.
 * **Zero Trust for Tool Actions:**  
   Verify the post-resolution semantic effect immediately before execution at the enforcement point rather than trusting model intent declarations.
 * **Sub-Millisecond Deterministic PEP:**  
   ABF executes in **`< 1 millisecond`** with zero model calls in the enforcement path. Policy evaluation relies on cryptographic hashing, state diffs, and capability graph validation.
 
-### Operating System Analogy: Ring 0 vs. Ring 3
+### Enforcement Boundary Comparison
 
-| Operating System Architecture | Autonomy Boundary Framework (Ring 0) | Agent Userland (Ring 3) |
+| Control Mechanism | Autonomy Boundary PEP (Deterministic) | Agent Planner (Untrusted Runtime) |
 | :--- | :--- | :--- |
-| **Syscall Gate** | Tool Call / API Proposal Gateway | Model-Generated Tool Proposals |
-| **UID / Capability Masks** | Signed Allowlists & Chain Quotas | Agent Self-Reported Intent (Untrusted) |
-| **Memory Page Fault / Segfault** | Fail-Closed Action Denial & Halt | Policy Violation or Execution Drift |
-| **Hardware Ring Isolation** | Deterministic SHA-256 Invariants | Unconstrained Execution Environment |
-| **Microsecond Dispatch** | **`< 0.85 ms` PEP Latency** | Multi-Second Generative Model-as-a-Judge |
+| **Dispatch Gate** | Tool Call / API Proposal Gateway | Model-Generated Tool Proposals |
+| **Capability Masks** | Signed Allowlists & Chain Quotas | Agent Self-Reported Intent (Untrusted) |
+| **Violation Handling** | Fail-Closed Action Denial & Halt | Policy Violation or Execution Drift |
+| **Boundary Isolation** | Deterministic SHA-256 Invariants | Probabilistic Token Generation |
+| **Dispatch Latency** | **`< 0.85 ms` PEP Latency** | Multi-Second Generative Model-as-a-Judge |
 
-### Empirical Latency & Governance Benchmark
+### Empirical Latency & Governance Benchmark (Synthetic Suite)
 
-| Evaluation Metric | Generative Model-as-a-Judge | Autonomy Boundary Framework (Ring 0) | Advantage |
+| Evaluation Metric | Generative Model-as-a-Judge | Autonomy Boundary PEP | Advantage |
 | :--- | :--- | :--- | :--- |
 | **Enforcement Latency** | 1,200 – 3,500 ms (API network hop) | **< 0.85 ms** (In-memory deterministic PEP) | **~3,000x faster** |
 | **Marginal Inference Cost** | \$0.003 – \$0.015 per action check | **\$0.00000 (Zero model calls)** | **100% cost reduction** |
@@ -434,8 +434,8 @@ $$\text{Proof Triple} = (\text{Approved Intent Hash} \times \text{In-Force Grant
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Agent as Agent Runtime (Ring 3)
-    participant PEP as Autonomy Boundary PEP (Ring 0)
+    participant Agent as Agent Runtime (Untrusted)
+    participant PEP as Autonomy Boundary PEP (Deterministic)
     participant Exec as Execution Plane (APIs / DB)
     participant Ledger as Hash-Chained Ledger
     participant Anchor as External Trust Domain (S3 Lock / RFC 3161)
@@ -474,15 +474,15 @@ ABF provides drop-in adapters so development teams incorporate autonomous govern
 
 ---
 
-## Author & Enterprise Background
+## Author & Background
 
 **Hooman Parta**: [linkedin.com/in/hooman-parta](https://www.linkedin.com/in/hooman-parta)
 
-Engineering executive (CISSP) with 25+ years building and leading cloud, platform, and AI infrastructure organizations at Fortune-100 and hyperscale scope (50+ engineers across NA/EMEA/APAC, $40M+ compute budgets, ~1B monthly real-time inference sessions under `< 100 ms` latency SLAs).
+Principal Engineering Leader (MSFT L67, Former Senior Director of Engineering at Nuance, CISSP) with 25+ years building and operating large-scale cloud platforms, SRE organizations, and regulated enterprise voice/AI infrastructure (50+ engineers across NA/EMEA/APAC, $40M+ infrastructure budgets, ~1B monthly enterprise voice AI sessions at 99.9%+ availability).
 
 Engineering publications: *The Autonomy Boundary* series on execution governance and systems architecture.
 
-This repository is the canonical home for the framework: specifications, reference kernel, MCP gateway, zero-dependency demos, and public review via [issues](https://github.com/hoomanp/autonomy-boundary/issues).
+This repository contains the open-source reference prototype for the framework: specifications, deterministic PEP implementation, MCP gateway, zero-dependency demos, and public review via [issues](https://github.com/hoomanp/autonomy-boundary/issues).
 
 ---
 
