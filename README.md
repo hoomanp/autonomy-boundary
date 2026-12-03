@@ -9,13 +9,13 @@
 [![Latency: < 0.85ms](https://img.shields.io/badge/latency-%3C%200.85ms%20(Deterministic)-purple.svg)](#the-mental-model-deterministic-policy-enforcement-point)
 [![OWASP ASI: 8/8 Coverage](https://img.shields.io/badge/OWASP%20ASI-8%2F8%20Verified-blue.svg)](evals/owasp_asi_coverage.py)
 [![MCP Compliant](https://img.shields.io/badge/MCP-Standard%20Gateway-orange.svg)](src/abf/mcp.py)
-[![Architecture: v0.4](https://img.shields.io/badge/v0.4-JEPA%20%7C%20Graph%20%7C%20Merkle%20Memory%20%7C%20Ed25519-teal.svg)](#v04-architecture-extensions)
+[![Architecture: v0.4](https://img.shields.io/badge/v0.4-Graph%20%7C%20Merkle%20Memory%20%7C%20Ed25519%20%7C%20MCP-teal.svg)](#v04-architecture-extensions)
 
 ---
 
-## Executive Summary: Architecture & Systemic Value
+## Architecture Overview & Core Invariant
 
-| Dimension | Architectural Implementation & Strategic Value |
+| Dimension | Architectural Implementation & Value |
 | :--- | :--- |
 | **Reference Prototype** | **Deterministic Runtime Policy Enforcement Prototype:** ABF is a hands-on architectural reference implementation that intercepts and governs tool execution, infrastructure mutations, and financial dispatches before actions reach the execution plane. |
 | **The Problem** | **Velocity Broken by Retroactive Governance:** Traditional enterprise compliance relies on manual audits, post-incident reviews, and out-of-band configuration scans. In autonomous agent environments that mutate databases, run shell commands, and execute API calls, manual compliance halts deployment velocity, while out-of-band configuration drift leaves production systems exposed to unconstrained blast radius and silent policy violations. |
@@ -70,7 +70,7 @@ The **Autonomy Boundary Framework (ABF)** is a deterministic Policy Enforcement 
 | **Audit Custody & Proof** | Unverified text logs | **Append-only hash-chained ledger** | **Mathematical non-repudiation** |
 | **Enforcement Invariant** | Fail Open on timeout / token exhaustion | **Fail Closed (Zero action without proof)** | **Safety invariant** |
 
-### Mathematical Proof of Action Admissibility
+### Formal Admissibility Invariant
 
 An action proposal $A$ with target resource $R$, parameters $\Theta$, and resolved runtime effect $E$ is admitted to the execution plane if and only if:
 
@@ -243,11 +243,11 @@ python examples/skill_agent.py
 
 Version `0.4.0` extends the reference kernel with five systems architecture primitives—implemented in pure Python 3.10+ with **zero external runtime dependencies**:
 
-### 1. JEPA World-State Energy Control ([`src/abf/controls/jepa.py`](src/abf/controls/jepa.py))
-Inspired by Joint-Embedding Predictive Architectures (I-JEPA / V-JEPA), `JEPAWorldStateControl` evaluates state transitions via sub-millisecond latent state prediction and energy-based trajectory gating instead of multi-second generative model evaluations:
-- **Latent State Encoder** $s_t = E(x_t) \in \mathbb{R}^d$: Encodes live operational metrics (financial exposure, blast radius, privilege elevation, data sensitivity, destructiveness, external egress, volatility) into a continuous latent vector.
-- **Action-Conditioned Predictor** $\hat{s}_{t+1} = P(s_t, a_t) \in \mathbb{R}^d$: Predicts the post-action world state before any tool executes.
-- **Safety Manifold Barrier Energy** $\mathcal{E}(s_t, a_t, \hat{s}_{t+1}) = \alpha \|\hat{s}_{t+1} - s_t\|_2^2 + \beta \sum_k \max(0, \hat{s}_{t+1,k} - u_k)^2 \le \tau$: Blocks catastrophic transitions in `< 0.2 ms` and supports custom PyTorch / ONNX Runtime embedding callbacks (`encoder_fn`, `predictor_fn`).
+### 1. State-Transition Energy Gating Prototype ([`src/abf/controls/jepa.py`](src/abf/controls/jepa.py))
+`JEPAWorldStateControl` is a lightweight state-transition energy gate prototype (structurally inspired by latent-space prediction) that scores proposed actions against explicit safety manifold bounds in `< 0.2 ms` without calling an external judge LLM:
+- **Feature State Encoder** $s_t = E(x_t) \in \mathbb{R}^d$: Encodes operational risk indicators (financial exposure, blast radius, privilege elevation, data sensitivity, destructiveness, external egress, volatility) into a normalized vector.
+- **State Transition Predictor** $\hat{s}_{t+1} = P(s_t, a_t) \in \mathbb{R}^d$: Estimates the post-action risk vector before tool execution, with pluggable callback hooks (`encoder_fn`, `predictor_fn`) for custom PyTorch or ONNX models.
+- **Manifold Barrier Energy** $\mathcal{E}(s_t, a_t, \hat{s}_{t+1}) = \alpha \|\hat{s}_{t+1} - s_t\|_2^2 + \beta \sum_k \max(0, \hat{s}_{t+1,k} - u_k)^2 \le \tau$: Fails closed when predicted risk crosses configured threshold $\tau$.
 
 ### 2. Cyclic Agent Graph, `BoundaryInterrupt` & Causal DAG ([`src/abf/graph.py`](src/abf/graph.py))
 First-class orchestration governance for cyclic agent loops (LangGraph, AutoGen, ReAct):
@@ -264,7 +264,7 @@ Addresses whole-store hashing overhead and second-order prompt injection via ret
 ### 4. Reasoning Trace Harness ([`src/abf/frontier.py`](src/abf/frontier.py))
 Captures and binds model reasoning traces (e.g. Claude Extended Thinking, OpenAI o-series, Gemini Thinking, DeepSeek-R1):
 - **Trace-to-Intent Binding (`reasoning_hash`)**: Extracts and hashes pre-action reasoning traces into `Intent.reasoning_hash`, establishing an immutable four-stage audit chain (`reasoning_hash -> intent_hash -> approval_signature -> execution_record`) and validating trace alignment via `ReasoningAlignmentControl`.
-- **All-or-Nothing Parallel Tool Batching (`evaluate_parallel_batch`)**: Evaluates $K$ parallel tool calls atomically across cumulative budget and JEPA state trajectories—preventing split-transaction evasion (e.g., $4 \times \$250$ parallel refunds to evade a $\$750$ manifold bound).
+- **All-or-Nothing Parallel Tool Batching (`evaluate_parallel_batch`)**: Evaluates $K$ parallel tool calls atomically across cumulative budget and state-transition energy bounds—preventing split-transaction evasion (e.g., $4 \times \$250$ parallel refunds to evade a $\$750$ manifold bound).
 
 ### 5. Asymmetric Ed25519 Custody & Concurrent Ledger ([`src/abf/crypto.py`](src/abf/crypto.py), [`src/abf/ledger.py`](src/abf/ledger.py))
 - **Zero-Dependency RFC 8032 Ed25519 (`Ed25519Keypair`)**: True split custody—the agent runtime and human approver sign with private keys (`sign_ed25519`, `approve(..., private_key=...)`), while `AuthorityControl(public_key=...)` and `LegibilityControl(approver_public_key=...)` hold **only** 32-byte public verification keys.
@@ -478,7 +478,7 @@ ABF provides drop-in adapters so development teams incorporate autonomous govern
 
 **Hooman Parta**: [linkedin.com/in/hooman-parta](https://www.linkedin.com/in/hooman-parta)
 
-Principal Engineering Leader (MSFT L67, Former Senior Director of Engineering at Nuance, CISSP) with 25+ years building and operating large-scale cloud platforms, SRE organizations, and regulated enterprise voice/AI infrastructure (50+ engineers across NA/EMEA/APAC, $40M+ infrastructure budgets, ~1B monthly enterprise voice AI sessions at 99.9%+ availability).
+Principal Engineering Manager (ex-Microsoft L67, Former Senior Director of Engineering at Nuance, CISSP) with 25+ years building and operating large-scale cloud platforms, SRE organizations, and regulated enterprise voice/AI infrastructure (50+ engineers across NA/EMEA/APAC, $40M+ infrastructure budgets, ~1B monthly enterprise voice AI sessions at 99.9%+ availability).
 
 Engineering publications: *The Autonomy Boundary* series on execution governance and systems architecture.
 
